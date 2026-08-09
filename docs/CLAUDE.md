@@ -40,13 +40,13 @@ frontend/
 ```bash
 # Backend
 pip install -r requirements.txt
-python start_backend.py              # Runs on http://localhost:8001
+python scripts/start_backend.py      # Runs on http://localhost:8001
 
 # Frontend
 cd frontend && npm install && npm run dev   # Runs on http://localhost:3001
 
 # Full stack (Windows)
-start_fullstack.bat
+scripts/start_fullstack.bat
 ```
 
 ## Key Commands
@@ -54,7 +54,7 @@ start_fullstack.bat
 ```bash
 # Backend
 python -m backend.main               # Alternative backend start
-python test_auth.py                   # Run auth integration tests
+python tests/test_auth.py             # Run auth integration tests
 
 # Frontend
 cd frontend && npm run build          # Production build

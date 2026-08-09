@@ -18,6 +18,7 @@ bcrypt>=4.1.2
 
 # Security
 python-dotenv>=1.0.0
+slowapi>=0.1.9  # Request rate limiting (used in backend/main.py)
 
 # AI/ML
 openai>=1.54.0

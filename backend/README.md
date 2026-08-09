@@ -215,7 +215,7 @@ backend/
 
 ## 🚧 What's Next
 
-Check [PROGRESS.md](../PROGRESS.md) for the complete roadmap!
+Check [PROGRESS.md](../docs/PROGRESS.md) for the complete roadmap!
 
 Next steps:
 - Build the CV/Resume data models

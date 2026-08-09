@@ -9,7 +9,7 @@ pip install -r requirements.txt
 
 ### Step 2: Start the Server
 ```bash
-python start_backend.py
+python scripts/start_backend.py
 ```
 Or simply:
 ```bash
@@ -19,7 +19,7 @@ python -m backend.main
 ### Step 3: Test It!
 Open your browser:
 - **API Docs**: http://localhost:8000/docs
-- **Test Script**: `python test_auth.py`
+- **Test Script**: `python tests/test_auth.py`
 
 ---
 
@@ -132,7 +132,7 @@ python -m backend.main
 
 ## 🎯 Next Steps
 
-1. **Test the current system** - Use test_auth.py or Swagger UI
+1. **Test the current system** - Use tests/test_auth.py or Swagger UI
 2. **Choose your path**:
    - Option A: Build frontend authentication (Login/Register pages)
    - Option B: Continue with backend CV builder features

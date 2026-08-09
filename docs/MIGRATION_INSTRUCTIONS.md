@@ -23,7 +23,7 @@ When prompted, type `yes` to proceed with the migration.
 
 ### Step 3: Restart the Backend
 ```bash
-python start_backend.py
+python scripts/start_backend.py
 ```
 Or use:
 ```bash

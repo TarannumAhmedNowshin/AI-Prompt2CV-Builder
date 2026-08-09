@@ -18,7 +18,7 @@ npm install
 ### Step 2: Start the Application
 
 **Option A - Easy Way (Windows):**
-Double-click `start_fullstack.bat` - This opens both servers automatically!
+Double-click `scripts/start_fullstack.bat` - This opens both servers automatically!
 
 **Option B - Manual Way:**
 

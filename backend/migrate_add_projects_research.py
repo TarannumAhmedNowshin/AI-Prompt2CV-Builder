@@ -31,7 +31,7 @@ def run_migration():
     
     if 'cvs' not in existing_tables or 'cv_versions' not in existing_tables:
         print("⚠️  Tables don't exist yet. Please start the backend server first to create tables.")
-        print("Run: python start_backend.py")
+        print("Run: python scripts/start_backend.py")
         print("Then stop it and run this migration again.")
         return False
     

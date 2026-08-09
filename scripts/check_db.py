@@ -1,6 +1,8 @@
+import os
 import sqlite3
 
-conn = sqlite3.connect('cv_builder.db')
+_DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'cv_builder.db')
+conn = sqlite3.connect(_DB_PATH)
 cursor = conn.cursor()
 
 # Get all tables

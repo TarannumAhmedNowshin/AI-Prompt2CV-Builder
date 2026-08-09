@@ -143,13 +143,13 @@ CREATE TABLE users (
 ### 1. Start the Server
 ```bash
 # Option 1: Python script (cross-platform)
-python start_backend.py
+python scripts/start_backend.py
 
 # Option 2: Direct Python
 python -m backend.main
 
 # Option 3: Windows batch
-start_backend.bat
+scripts/start_backend.bat
 
 # Option 4: Uvicorn
 uvicorn backend.main:app --reload
@@ -162,7 +162,7 @@ uvicorn backend.main:app --reload
 ### 3. Test the API
 ```bash
 # Automated tests
-python test_auth.py
+python tests/test_auth.py
 
 # Or use the interactive Swagger UI
 ```
@@ -227,7 +227,7 @@ The test suite (`test_auth.py`) covers:
 
 ## 📈 What's Next?
 
-See [PROGRESS.md](../PROGRESS.md) for the complete roadmap.
+See [PROGRESS.md](PROGRESS.md) for the complete roadmap.
 
 **Immediate Next Steps:**
 1. **Frontend Authentication**

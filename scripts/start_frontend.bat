@@ -4,7 +4,7 @@ echo AI Prompt2CV Builder - Frontend Setup
 echo ====================================
 echo.
 
-cd frontend
+cd /d "%~dp0..\frontend"
 
 echo Installing dependencies...
 call npm install

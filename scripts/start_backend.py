@@ -56,8 +56,8 @@ def main():
     print("      AI PROMPT2CV BUILDER - Backend Startup")
     print("🚀 "*15)
     
-    # Change to script directory
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    # Change to repo root (this script now lives in scripts/)
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     
     # Run startup sequence
     check_python_version()

@@ -8,6 +8,7 @@ A production-ready CV builder that lets users describe their background in plain
 ![Next.js](https://img.shields.io/badge/Next.js-14-black)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
@@ -33,23 +34,34 @@ cd AI-Prompt2CV-Builder
 # Backend (Terminal 1)
 pip install -r requirements.txt
 python -m backend.main
-# → http://localhost:8000
+# → http://localhost:8001  (Swagger UI at /docs when DEBUG=True)
 
 # Frontend (Terminal 2)
 cd frontend && npm install && npm run dev
-# → http://localhost:3000
+# → http://localhost:3001
 ```
 
-Or just run `start_fullstack.bat` on Windows.
+Or just run `scripts/start_fullstack.bat` on Windows.
 
 ### Environment Variables
 
-Create `.env` in root:
+Create `.env` in the project root:
 ```env
-SECRET_KEY=your-jwt-secret-change-in-production
+# Security / JWT
+SECRET_KEY=change-me-in-production
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
+
+# Database — SQLite by default; point at Postgres for production
 DATABASE_URL=sqlite:///./cv_builder.db
+
+# CORS — comma-separated; must include the frontend origin
+ALLOWED_ORIGINS=http://localhost:3001
+
+# Azure OpenAI (GPT-4o deployment)
+AZURE_OPENAI_API_KEY=your-api-key
 AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
-AZURE_OPENAI_KEY=your-api-key
+AZURE_OPENAI_API_VERSION=2024-02-15-preview
 AZURE_OPENAI_DEPLOYMENT=gpt-4o
 ```
 
@@ -81,7 +93,7 @@ AZURE_OPENAI_DEPLOYMENT=gpt-4o
 ```
 POST /api/cv/generate-content
 Body: { "prompt": "Software engineer with 5 years Python experience..." }
-Returns: Structured CV data (summary, experience, skills, education)
+Returns: Structured CV data — summary, experience, education, skills, projects, and research
 ```
 
 The AI parses natural language and outputs properly formatted, ATS-friendly content. No more manually wordsmithing bullet points.
@@ -91,11 +103,15 @@ The AI parses natural language and outputs properly formatted, ATS-friendly cont
 POST /api/cv/{id}/job-suggestions
 Body: { "job_description": "Looking for a senior backend developer..." }
 Returns: {
-  "match_score": 78,
-  "strengths": ["Strong Python background", "API experience"],
-  "gaps": ["Missing Kubernetes experience"],
-  "keywords_to_add": ["microservices", "CI/CD"],
-  "recommendations": [...]
+  "match_score": 78,                       // 0–100 fit score
+  "summary_suggestions": "...",
+  "skills_to_highlight": ["Python", "FastAPI"],
+  "skills_to_add": ["Kubernetes", "gRPC"],
+  "experience_suggestions": "...",
+  "keywords_to_include": ["microservices", "CI/CD"],
+  "overall_recommendations": ["..."],
+  "strengths": "...",
+  "gaps": "..."
 }
 ```
 
@@ -105,34 +121,27 @@ Paste any job posting, get actionable feedback on how to tailor your CV.
 Every save creates an automatic snapshot. Restore any previous version with one click. Also supports named checkpoints for major milestones.
 
 ### Templates
-- **Modern**: Blue header, icon-based contact info, suited for tech
-- **Classic**: Traditional serif layout for finance/consulting
+Four typeset templates, all driven by the same data model — switching is instant and lossless:
 
-Both templates parse the same data structure, so switching is instant.
+- **Modern** — editorial single column with warm accent section headings, hairline rules, and skill chips
+- **Classic** — centered serif in the Harvard/Stanford tradition, ruled section titles, ATS-friendly
+- **Executive** — two-column layout with a charcoal gradient sidebar and clay keyline accents
+- **Minimal** — airy, light-weight typography with generous whitespace
+
+The editor renders the chosen template at true A4 width, scaled to fit the preview pane; the same DOM is captured for PDF export.
 
 ### Document Import & Auto-Fill
 ```
-POST /api/cv/parse-document
-Body: multipart/form-data with file
-Returns: {
-  "full_name": "John Doe",
-  "email": "john@example.com",
-  "phone": "+1-555-0123",
-  "location": "San Francisco, CA",
-  "skills": [
-    {"name": "Python", "category": "Programming Languages"},
-    {"name": "React", "category": "Web Development"}
-  ],
-  "confidence_scores": {...}
-}
+POST /api/cv/parse-document        # multipart/form-data — PDF, DOCX, or TXT
 ```
 
-Drag and drop your existing resume (PDF, DOCX, or TXT) to automatically extract:
-- **Contact Information**: Name, email, phone, location
-- **Skills**: 150+ tech skills across 8 categories (Programming, Web, Database, Cloud, etc.)
-- **Confidence Scoring**: Visual indicators show extraction reliability
+Drop an existing résumé and the parser extracts, with **no LLM call**:
+- **Contact** — name, email, phone, location
+- **Skills** — matched against a curated known-skills list and grouped (programming, web, database, cloud, data)
+- **Education** — institution, degree, field, dates, GPA
+- **Confidence scores** per field so the UI can flag low-certainty extractions
 
-No LLM required—pure regex and pattern matching for fast, reliable extraction.
+Extraction is pure `pdfplumber` / `PyPDF2` + `python-docx` + regex — fast, deterministic, and offline.
 
 ---
 
@@ -141,10 +150,12 @@ No LLM required—pure regex and pattern matching for fast, reliable extraction.
 ### Auth
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/auth/register` | Create account |
-| POST | `/api/auth/login` | Get JWT tokens |
-| GET | `/api/auth/me` | Current user info |
-| POST | `/api/auth/refresh` | Refresh access token |
+| POST | `/api/auth/register` | Create account (201) |
+| POST | `/api/auth/login` | JSON login → access + refresh JWT |
+| POST | `/api/auth/token` | OAuth2 password-form login |
+| POST | `/api/auth/refresh` | Exchange refresh token for a new access token |
+| GET | `/api/auth/me` | Current user |
+| POST | `/api/auth/logout` | End the client session |
 
 ### CV Operations
 | Method | Endpoint | Description |
@@ -161,50 +172,59 @@ No LLM required—pure regex and pattern matching for fast, reliable extraction.
 ### Versions
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/cv/{id}/versions` | List versions |
-| POST | `/api/cv/{id}/versions` | Create named version |
-| POST | `/api/cv/{id}/versions/{vid}/restore` | Restore version |
+| GET | `/api/cv/{id}/versions` | List snapshots |
+| GET | `/api/cv/{id}/versions/{vid}` | Get a snapshot |
+| POST | `/api/cv/{id}/versions` | Create a named snapshot |
+| POST | `/api/cv/{id}/versions/{vid}/restore` | Restore (creates a new snapshot) |
+| DELETE | `/api/cv/{id}/versions/{vid}` | Delete a snapshot |
 
-Full OpenAPI docs at `http://localhost:8000/docs`
+Full OpenAPI docs at `http://localhost:8001/docs` (served when `DEBUG=True`)
 
 ---
 
 ## Project Structure
 
 ```
-backend/
-├── api/
-│   ├── auth.py          # JWT auth endpoints
-│   ├── cv.py            # CV CRUD + AI + parsing endpoints
-│   └── cv_schemas.py    # Pydantic models
-├── models/
-│   ├── user.py          # User table
-│   ├── cv.py            # CV table
-│   └── cv_version.py    # Version snapshots
-├── services/
-│   ├── auth_service.py  # Password hashing, user lookup
-│   ├── ai_service.py    # Azure OpenAI wrapper
-│   └── document_parser.py # Resume parsing (PDF/DOCX/TXT)
-└── main.py              # FastAPI app, CORS, routes
-
-frontend/src/
-├── app/
-│   ├── dashboard/       # CV list, create/edit/delete
-│   ├── cv/new/          # Create flow
-│   └── cv/[id]/         # Edit flow (with Import button)
-├── components/cv/
-│   ├── CVEditor.tsx     # Main editor with all sections
-│   ├── ModernTemplate.tsx
-│   ├── ClassicTemplate.tsx
-│   ├── JobSuggestions.tsx
-│   ├── VersionHistory.tsx
-│   ├── DocumentDropzone.tsx # Drag-and-drop file upload
-│   └── ParsedDataPreview.tsx # Preview extracted data
-├── contexts/
-│   └── AuthContext.tsx  # JWT state, auto-refresh
-└── lib/
-    ├── api-client.ts    # Axios instance with interceptors
-    └── auth-service.ts  # Login/register/logout
+.
+├── backend/
+│   ├── api/
+│   │   ├── auth.py            # Auth endpoints (register/login/token/refresh/me/logout)
+│   │   ├── cv.py             # CV CRUD, AI generation, parsing, job-match, versions
+│   │   ├── cv_schemas.py     # CV / AI / version / parsing Pydantic models
+│   │   └── schemas.py        # Auth Pydantic models
+│   ├── models/               # SQLAlchemy tables: user, cv, cv_version
+│   ├── services/
+│   │   ├── auth_service.py   # bcrypt hashing, user lookup, JWT
+│   │   ├── ai_service.py     # Azure OpenAI (GPT-4o) client + prompts
+│   │   └── document_parser.py# Résumé parsing (pdfplumber/PyPDF2/python-docx)
+│   ├── database/             # SQLAlchemy base/session + Pydantic settings (.env)
+│   └── main.py               # FastAPI app, CORS, routers, error handling
+│
+├── frontend/src/
+│   ├── app/                  # Landing, login, register, dashboard, cv/new, cv/[id]
+│   ├── components/
+│   │   ├── cv/
+│   │   │   ├── CVEditor.tsx           # Section-based editor
+│   │   │   ├── {Modern,Classic,Executive,Minimal}Template.tsx
+│   │   │   ├── TemplateSelector.tsx   # Template picker
+│   │   │   ├── CVPreviewFrame.tsx     # A4 fit-to-width live preview
+│   │   │   ├── JobSuggestions.tsx     # Job-match panel
+│   │   │   ├── VersionHistory.tsx     # Snapshots + restore
+│   │   │   ├── DocumentDropzone.tsx   # Résumé upload
+│   │   │   └── ParsedDataPreview.tsx  # Extracted-data preview
+│   │   ├── ui/               # Button, Card, Input
+│   │   └── layout/           # App masthead + footer
+│   ├── contexts/AuthContext.tsx   # JWT state, auto-refresh
+│   └── lib/
+│       ├── api-client.ts     # Axios instance + interceptors
+│       ├── auth-service.ts   # Login / register / logout
+│       ├── ai-content-mapper.ts  # AI response → editor model
+│       └── pdf-export.ts     # jsPDF + html2canvas export
+│
+├── docs/       # Guides, roadmap, implementation notes
+├── scripts/    # Startup helpers (start_backend.py, *.bat) + check_db.py
+├── tests/      # test_auth.py (API integration)
+└── requirements.txt
 ```
 
 ---
@@ -218,7 +238,8 @@ frontend/src/
 | **SQLite default** | Zero config for dev. Swap to Postgres via env var for prod. |
 | **JWT with refresh** | Stateless auth. 30min access, 7 day refresh. Standard pattern. |
 | **Azure OpenAI** | Enterprise-grade, better rate limits than consumer API. |
-| **@hello-pangea/dnd** | Maintained fork of react-beautiful-dnd. Smooth drag-drop. |
+| **jsPDF + html2canvas** | Client-side, pixel-accurate PDF export from the rendered template. |
+| **Tailwind CSS** | Utility-first styling over a small, themeable design-token layer. |
 
 ---
 
@@ -234,7 +255,7 @@ frontend/src/
 | Job Matching | ✅ Done |
 | Version History | ✅ Done |
 | Document Import | ✅ Done |
-| PDF Export | 🚧 Next |
+| PDF Export (client-side) | ✅ Done |
 | Public Sharing | 📋 Planned |
 
 ---
@@ -243,30 +264,30 @@ frontend/src/
 
 ```bash
 # Auth flow integration test
-python test_auth.py
+python tests/test_auth.py
 
 # Manual API testing
-# Visit http://localhost:8000/docs (Swagger UI)
+# Visit http://localhost:8001/docs (Swagger UI)
 ```
 
 ---
 
 ## Known Limitations
 
-- PDF export not yet implemented (HTML-to-PDF planned with WeasyPrint)
-- No email verification (auth is email+password only)
+- No email verification (auth is email + password only)
 - Single-user editing (no real-time collaboration)
 - Templates are code-defined, not user-customizable
+- Rate-limiting is scaffolded (SlowAPI) but not yet enforced per route
 
 ---
 
 ## License
 
-TBD
+MIT © Tarannum Ahmed Nowshin — see [LICENSE](LICENSE).
 
 ---
 
 ## Contributing
 
-Check [PROGRESS.md](PROGRESS.md) for the roadmap. PRs welcome for Phase 4 (Export) and beyond.
+Check [PROGRESS.md](docs/PROGRESS.md) for the roadmap. PRs welcome — public sharing, richer templates, and Postgres deployment are good next steps.
 

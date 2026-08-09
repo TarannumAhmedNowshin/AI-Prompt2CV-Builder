@@ -9,13 +9,13 @@ echo Frontend: http://localhost:3001
 echo.
 
 REM Start backend in a new window
-start "Backend Server" cmd /k "cd /d "%~dp0" && python -m backend.main"
+start "Backend Server" cmd /k "cd /d "%~dp0.." && python -m backend.main"
 
 REM Wait a bit for backend to start
 timeout /t 3 /nobreak >nul
 
 REM Start frontend in a new window
-start "Frontend Server" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+start "Frontend Server" cmd /k "cd /d "%~dp0..\frontend" && npm run dev"
 
 echo.
 echo Both servers are starting...
