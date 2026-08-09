@@ -2,7 +2,7 @@
 
 import React, { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, User, FileText, Home } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Button from '@/components/ui/Button';
 
@@ -19,66 +19,54 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      {/* Navigation */}
-      <nav className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <button
-                onClick={() => router.push('/')}
-                className="flex items-center space-x-2.5 group"
-              >
-                <div className="p-2 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl shadow-md group-hover:shadow-lg transition-all duration-200">
-                  <FileText className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
-                  AI Prompt2CV Builder
-                </span>
-              </button>
-            </div>
+    <div className="min-h-screen bg-paper">
+      {/* Masthead */}
+      <nav className="bg-paper/90 backdrop-blur-sm border-b border-line sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <button
+              onClick={() => router.push('/')}
+              className="flex items-center gap-2.5 group"
+            >
+              <span className="flex items-center justify-center w-8 h-8 bg-ink text-paper rounded-sm font-serif text-lg leading-none pt-0.5">
+                P
+              </span>
+              <span className="font-serif text-[19px] tracking-tight text-ink">
+                Prompt2CV
+              </span>
+            </button>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-1 sm:gap-2">
               {isAuthenticated ? (
                 <>
                   <button
                     onClick={() => router.push('/dashboard')}
-                    className="flex items-center space-x-2 px-4 py-2 text-slate-600 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200"
+                    className="hidden sm:inline-flex text-sm text-ink-soft hover:text-ink px-3 py-2 transition-colors"
                   >
-                    <Home className="h-4 w-4" />
-                    <span className="font-medium">Dashboard</span>
+                    Dashboard
                   </button>
-                  
-                  <div className="flex items-center space-x-2 px-3 py-1.5 bg-slate-50 rounded-full">
-                    <div className="w-7 h-7 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center">
-                      <User className="h-4 w-4 text-white" />
-                    </div>
-                    <span className="text-sm font-medium text-slate-700">{user?.username}</span>
+
+                  <div className="hidden sm:flex items-center gap-2 pl-3 pr-1 border-l border-line">
+                    <span className="flex items-center justify-center w-7 h-7 border border-ink/25 rounded-full text-[11px] font-semibold text-ink uppercase">
+                      {user?.username?.charAt(0) || 'U'}
+                    </span>
+                    <span className="text-sm text-ink-soft">{user?.username}</span>
                   </div>
 
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleLogout}
-                  >
+                  <Button variant="ghost" size="sm" onClick={handleLogout}>
                     <LogOut className="h-4 w-4" />
                     <span>Logout</span>
                   </Button>
                 </>
               ) : (
                 <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                  <button
                     onClick={() => router.push('/login')}
+                    className="text-sm text-ink-soft hover:text-ink px-3 py-2 transition-colors"
                   >
                     Login
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => router.push('/register')}
-                  >
+                  </button>
+                  <Button variant="primary" size="sm" onClick={() => router.push('/register')}>
                     Sign Up
                   </Button>
                 </>
@@ -89,15 +77,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       </nav>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {children}
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-100 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <p className="text-center text-slate-500 text-sm">
-            AI Prompt2CV Builder &middot; Built with Next.js and FastAPI
+      <footer className="border-t border-line mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p className="font-serif text-sm text-ink">Prompt2CV</p>
+          <p className="text-xs text-muted tracking-wide">
+            An editorial résumé studio · Next.js &amp; FastAPI
           </p>
         </div>
       </footer>

@@ -2,6 +2,17 @@
 
 import { TemplateProps, normalizeCVData, parseBulletPoints } from './templateUtils';
 
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2
+      className="text-[12px] font-bold uppercase tracking-[0.16em] mb-2.5 pb-1.5"
+      style={{ color: 'var(--cv-ink)', borderBottom: '1.5px solid var(--cv-ink)' }}
+    >
+      {children}
+    </h2>
+  );
+}
+
 export default function ClassicTemplate({ data }: TemplateProps) {
   const cv = normalizeCVData(data);
   const { personalInfo, summary, experience, education, skills, projects, research, languages, awards } = cv;
@@ -21,6 +32,9 @@ export default function ClassicTemplate({ data }: TemplateProps) {
   if (personalInfo.linkedin) contactParts.push(personalInfo.linkedin);
   if (personalInfo.website) contactParts.push(personalInfo.website);
 
+  const dateRange = (start?: string, end?: string) =>
+    start && end ? `${start} – ${end}` : start || end || '';
+
   return (
     <div
       className="cv-print-optimized bg-white shadow-lg font-serif"
@@ -29,58 +43,60 @@ export default function ClassicTemplate({ data }: TemplateProps) {
         maxWidth: '850px',
         minHeight: '1100px',
         margin: '0 auto',
-        padding: '2.25rem 2.5rem',
+        padding: '3rem 3.25rem',
+        ['--cv-bullet' as string]: '#4b5563',
       }}
     >
       {/* Header — centered, traditional */}
-      <div className="cv-section text-center mb-5">
-        <h1 className="text-2xl font-bold text-gray-900 tracking-wide mb-0.5">
+      <header className="cv-section text-center mb-6 pb-4" style={{ borderBottom: '1.5px solid var(--cv-ink)' }}>
+        <h1
+          className="text-[30px] font-bold tracking-[0.02em] leading-none"
+          style={{ color: 'var(--cv-ink)' }}
+        >
           {personalInfo.fullName || 'Your Name'}
         </h1>
         {professionalTitle && (
-          <p className="text-sm text-gray-600 mb-1.5 italic">{professionalTitle}</p>
-        )}
-        {contactParts.length > 0 && (
-          <p className="text-xs text-gray-600 tracking-wide">
-            {contactParts.join('  |  ')}
+          <p className="text-[13px] italic mt-2" style={{ color: 'var(--cv-muted)' }}>
+            {professionalTitle}
           </p>
         )}
-      </div>
+        {contactParts.length > 0 && (
+          <p className="text-[11.5px] mt-2.5 tracking-wide" style={{ color: 'var(--cv-body)' }}>
+            {contactParts.join('   ·   ')}
+          </p>
+        )}
+      </header>
 
       {/* Summary */}
       {summary && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-1.5 pb-1 border-b border-gray-300">
-            {t.summary || 'Profile'}
-          </h2>
-          <p className="text-sm text-gray-700 leading-relaxed">{summary}</p>
-        </div>
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.summary || 'Profile'}</SectionHeading>
+          <p className="text-[13px] leading-relaxed" style={{ color: 'var(--cv-body)' }}>{summary}</p>
+        </section>
       )}
 
       {/* Experience */}
       {visibleExperience.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 pb-1 border-b border-gray-300">
-            {t.experience || 'Professional Experience'}
-          </h2>
-          <div className="space-y-3">
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.experience || 'Professional Experience'}</SectionHeading>
+          <div className="space-y-3.5">
             {visibleExperience.map((exp) => (
-              <div key={exp.id} className="text-sm">
-                <div className="flex justify-between items-baseline">
-                  <span className="font-bold text-gray-900">{exp.jobTitle || 'Position'}</span>
-                  <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
-                    {exp.startDate && exp.endDate
-                      ? `${exp.startDate} – ${exp.endDate}`
-                      : exp.startDate || exp.endDate || ''}
+              <div key={exp.id}>
+                <div className="flex justify-between items-baseline gap-4">
+                  <p className="text-[13.5px] font-bold" style={{ color: 'var(--cv-ink)' }}>
+                    {exp.jobTitle || 'Position'}
+                  </p>
+                  <span className="text-[11.5px] whitespace-nowrap tabular-nums" style={{ color: 'var(--cv-muted)' }}>
+                    {dateRange(exp.startDate, exp.endDate)}
                   </span>
                 </div>
                 {exp.employer && (
-                  <p className="text-gray-600 italic text-sm">
+                  <p className="text-[12.5px] italic" style={{ color: 'var(--cv-body)' }}>
                     {exp.employer}{exp.location ? `, ${exp.location}` : ''}
                   </p>
                 )}
                 {exp.description && (
-                  <ul className="mt-1 pl-4 list-disc space-y-0.5 text-sm text-gray-700">
+                  <ul className="mt-1.5 space-y-1 text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
                     {parseBulletPoints(exp.description).map((point, idx) => (
                       <li key={idx}>{point}</li>
                     ))}
@@ -89,36 +105,36 @@ export default function ClassicTemplate({ data }: TemplateProps) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Education */}
       {visibleEducation.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 pb-1 border-b border-gray-300">
-            {t.education || 'Education'}
-          </h2>
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.education || 'Education'}</SectionHeading>
           <div className="space-y-3">
             {visibleEducation.map((edu) => (
-              <div key={edu.id} className="text-sm">
-                <div className="flex justify-between items-baseline">
-                  <span className="font-bold text-gray-900">
+              <div key={edu.id}>
+                <div className="flex justify-between items-baseline gap-4">
+                  <p className="text-[13.5px] font-bold" style={{ color: 'var(--cv-ink)' }}>
                     {edu.degree}{edu.degree && edu.field ? ' in ' : ''}{edu.field}
-                    {edu.gpa && <span className="font-normal text-gray-600 text-xs ml-1">(GPA: {edu.gpa})</span>}
-                  </span>
-                  <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
-                    {edu.startDate && edu.endDate
-                      ? `${edu.startDate} – ${edu.endDate}`
-                      : edu.endDate || edu.startDate || ''}
+                    {edu.gpa && (
+                      <span className="text-[11.5px] font-normal italic ml-1.5" style={{ color: 'var(--cv-muted)' }}>
+                        (GPA: {edu.gpa})
+                      </span>
+                    )}
+                  </p>
+                  <span className="text-[11.5px] whitespace-nowrap tabular-nums" style={{ color: 'var(--cv-muted)' }}>
+                    {dateRange(edu.startDate, edu.endDate)}
                   </span>
                 </div>
                 {edu.school && (
-                  <p className="text-gray-600 italic text-sm">
+                  <p className="text-[12.5px] italic" style={{ color: 'var(--cv-body)' }}>
                     {edu.school}{edu.location ? `, ${edu.location}` : ''}
                   </p>
                 )}
                 {edu.description && (
-                  <ul className="mt-1 pl-4 list-disc space-y-0.5 text-sm text-gray-700">
+                  <ul className="mt-1.5 space-y-1 text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
                     {parseBulletPoints(edu.description).map((point, idx) => (
                       <li key={idx}>{point}</li>
                     ))}
@@ -127,47 +143,43 @@ export default function ClassicTemplate({ data }: TemplateProps) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Skills — clean 2-column */}
       {skills.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 pb-1 border-b border-gray-300">
-            {t.skills || 'Skills'}
-          </h2>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-0.5 text-sm text-gray-700">
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.skills || 'Skills'}</SectionHeading>
+          <div className="grid grid-cols-2 gap-x-10 gap-y-1 text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
             {skills.map((skill, idx) => (
               <span key={skill.id || idx}>{skill.name}</span>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Projects */}
       {visibleProjects.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 pb-1 border-b border-gray-300">
-            {t.projects || 'Projects'}
-          </h2>
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.projects || 'Projects'}</SectionHeading>
           <div className="space-y-3">
             {visibleProjects.map((project) => (
-              <div key={project.id} className="text-sm">
-                <div className="flex justify-between items-baseline">
-                  <div>
-                    <span className="font-bold text-gray-900">{project.name}</span>
+              <div key={project.id}>
+                <div className="flex justify-between items-baseline gap-4">
+                  <p className="text-[13.5px] font-bold" style={{ color: 'var(--cv-ink)' }}>
+                    {project.name}
                     {project.technologies && (
-                      <span className="text-xs text-gray-500 ml-1.5">({project.technologies})</span>
+                      <span className="text-[11.5px] font-normal italic ml-1.5" style={{ color: 'var(--cv-muted)' }}>
+                        ({project.technologies})
+                      </span>
                     )}
-                  </div>
-                  <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
-                    {project.startDate && project.endDate
-                      ? `${project.startDate} – ${project.endDate}`
-                      : project.startDate || project.endDate || ''}
+                  </p>
+                  <span className="text-[11.5px] whitespace-nowrap tabular-nums" style={{ color: 'var(--cv-muted)' }}>
+                    {dateRange(project.startDate, project.endDate)}
                   </span>
                 </div>
                 {project.description && (
-                  <ul className="mt-1 pl-4 list-disc space-y-0.5 text-sm text-gray-700">
+                  <ul className="mt-1.5 space-y-1 text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
                     {parseBulletPoints(project.description).map((point, idx) => (
                       <li key={idx}>{point}</li>
                     ))}
@@ -176,32 +188,32 @@ export default function ClassicTemplate({ data }: TemplateProps) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Research */}
       {visibleResearch.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 pb-1 border-b border-gray-300">
-            {t.research || 'Research & Publications'}
-          </h2>
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.research || 'Research & Publications'}</SectionHeading>
           <div className="space-y-3">
             {visibleResearch.map((entry) => (
-              <div key={entry.id} className="text-sm">
-                <div className="flex justify-between items-baseline">
-                  <div>
-                    <span className="font-bold text-gray-900">{entry.title}</span>
+              <div key={entry.id}>
+                <div className="flex justify-between items-baseline gap-4">
+                  <p className="text-[13.5px] font-bold" style={{ color: 'var(--cv-ink)' }}>
+                    {entry.title}
                     {entry.publisher && (
-                      <span className="text-gray-600">, {entry.publisher}</span>
+                      <span className="font-normal italic" style={{ color: 'var(--cv-body)' }}>, {entry.publisher}</span>
                     )}
-                  </div>
-                  <span className="text-xs text-gray-600 whitespace-nowrap ml-4">{entry.date}</span>
+                  </p>
+                  <span className="text-[11.5px] whitespace-nowrap tabular-nums" style={{ color: 'var(--cv-muted)' }}>
+                    {entry.date}
+                  </span>
                 </div>
                 {entry.authors && (
-                  <p className="text-xs text-gray-500 italic">{entry.authors}</p>
+                  <p className="text-[11.5px] italic" style={{ color: 'var(--cv-muted)' }}>{entry.authors}</p>
                 )}
                 {entry.description && (
-                  <ul className="mt-1 pl-4 list-disc space-y-0.5 text-sm text-gray-700">
+                  <ul className="mt-1.5 space-y-1 text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
                     {parseBulletPoints(entry.description).map((point, idx) => (
                       <li key={idx}>{point}</li>
                     ))}
@@ -210,41 +222,39 @@ export default function ClassicTemplate({ data }: TemplateProps) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Languages */}
       {languages && languages.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-1.5 pb-1 border-b border-gray-300">
-            {t.languages || 'Languages'}
-          </h2>
-          <p className="text-sm text-gray-700">
-            {languages.map(l => `${l.name} (${l.proficiency})`).join('  |  ')}
+        <section className="cv-section mb-5">
+          <SectionHeading>{t.languages || 'Languages'}</SectionHeading>
+          <p className="text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
+            {languages.map(l => `${l.name} (${l.proficiency})`).join('   ·   ')}
           </p>
-        </div>
+        </section>
       )}
 
       {/* Awards */}
       {awards && awards.length > 0 && (
-        <div className="cv-section mb-4">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-1.5 pb-1 border-b border-gray-300">
-            {t.awards || 'Awards'}
-          </h2>
-          <div className="space-y-1">
+        <section className="cv-section">
+          <SectionHeading>{t.awards || 'Awards'}</SectionHeading>
+          <div className="space-y-1.5">
             {awards.map((award, idx) => (
-              <div key={idx} className="text-sm flex justify-between items-baseline">
-                <div>
-                  <span className="font-bold text-gray-900">{award.title}</span>
-                  <span className="text-gray-600 italic"> — {award.issuer}</span>
-                </div>
+              <div key={idx} className="flex justify-between items-baseline gap-4">
+                <p className="text-[12.5px]" style={{ color: 'var(--cv-body)' }}>
+                  <span className="font-bold" style={{ color: 'var(--cv-ink)' }}>{award.title}</span>
+                  {award.issuer && <span className="italic"> — {award.issuer}</span>}
+                </p>
                 {award.date && (
-                  <span className="text-xs text-gray-600 whitespace-nowrap ml-4">{award.date}</span>
+                  <span className="text-[11.5px] whitespace-nowrap tabular-nums" style={{ color: 'var(--cv-muted)' }}>
+                    {award.date}
+                  </span>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

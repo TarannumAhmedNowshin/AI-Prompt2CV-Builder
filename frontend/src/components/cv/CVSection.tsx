@@ -199,9 +199,9 @@ export function EditModal({
         <div className="px-6 py-4 border-t border-gray-200">
           <button
             onClick={onClose}
-            className="w-full py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white font-semibold rounded-xl hover:from-blue-600 hover:to-blue-800 transition-colors flex items-center justify-center gap-2"
+            className="w-full py-3 bg-ink text-paper font-medium rounded-lg hover:bg-ink-soft transition-colors flex items-center justify-center gap-2"
           >
-            <span>✓</span> Done
+            Done
           </button>
         </div>
       </div>

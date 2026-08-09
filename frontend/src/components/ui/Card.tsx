@@ -19,23 +19,23 @@ const Card: React.FC<CardProps> = ({
   variant = 'default'
 }) => {
   const variantStyles = {
-    default: 'bg-white shadow-sm border border-slate-200',
-    elevated: 'bg-white shadow-md border border-slate-100',
-    bordered: 'bg-white border-2 border-slate-200',
+    default: 'bg-surface border border-line',
+    elevated: 'bg-surface border border-line shadow-soft',
+    bordered: 'bg-surface border border-ink/15',
   };
 
   return (
-    <div className={`rounded-2xl overflow-hidden ${variantStyles[variant]} ${className}`}>
+    <div className={`rounded-lg overflow-hidden ${variantStyles[variant]} ${className}`}>
       {(title || onClose) && (
-        <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start">
+        <div className="px-6 py-4 border-b border-line flex justify-between items-start">
           <div>
-            {title && <h3 className="text-lg font-semibold text-slate-800">{title}</h3>}
-            {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
+            {title && <h3 className="text-base font-semibold text-ink tracking-tight">{title}</h3>}
+            {subtitle && <p className="text-sm text-muted mt-0.5">{subtitle}</p>}
           </div>
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all duration-150"
+              className="p-1.5 text-muted hover:text-ink hover:bg-ink/[0.05] rounded-md transition-colors duration-150"
             >
               <X className="h-5 w-5" />
             </button>

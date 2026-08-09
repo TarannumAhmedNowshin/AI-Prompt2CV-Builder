@@ -4,150 +4,164 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import Button from '@/components/ui/Button';
-import { FileText, Sparkles, Download, Shield } from 'lucide-react';
 
 export default function HomePage() {
   const router = useRouter();
   const { isAuthenticated, loading } = useAuth();
 
   useEffect(() => {
-    // Redirect authenticated users to dashboard
     if (!loading && isAuthenticated) {
       router.push('/dashboard');
     }
   }, [isAuthenticated, loading, router]);
 
-  // Show loading state while checking authentication
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-ink border-t-transparent mx-auto"></div>
+          <p className="mt-4 text-muted text-sm">Loading…</p>
         </div>
       </div>
     );
   }
 
-  // Don't render landing page for authenticated users (will redirect)
   if (isAuthenticated) {
     return null;
   }
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-50 via-white to-primary-50 py-24 overflow-hidden">
-        {/* Subtle background decoration */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary-200/30 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary-100/40 rounded-full blur-3xl"></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 bg-primary-100/80 backdrop-blur-sm rounded-full text-primary-700 text-sm font-medium mb-6 border border-primary-200/50">
-              <Sparkles className="h-4 w-4 mr-2" />
-              AI-Powered Resume Builder
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold text-slate-900 mb-6 leading-tight">
-              Build Your Perfect CV with{' '}
-              <span className="bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent">AI</span>
-            </h1>
-            <p className="text-xl text-slate-600 mb-10 max-w-3xl mx-auto leading-relaxed">
-              Create professional, ATS-friendly resumes in minutes using AI-powered 
-              prompts. Stand out from the crowd and land your dream job.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                size="lg"
-                onClick={() => router.push('/register')}
-                className="shadow-lg hover:shadow-xl"
-              >
-                Get Started Free
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => router.push('/login')}
-              >
-                Sign In
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-              Why Choose AI Prompt2CV Builder?
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Powerful features to help you create the perfect resume
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="group text-center p-8 rounded-2xl bg-white border border-slate-100 shadow-soft hover:shadow-soft-lg transition-all duration-300">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl mb-6 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                <Sparkles className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-3">AI-Powered</h3>
-              <p className="text-slate-600 leading-relaxed">
-                Use natural language prompts to generate professional CV content 
-                tailored to your experience and goals.
-              </p>
-            </div>
-
-            <div className="group text-center p-8 rounded-2xl bg-white border border-slate-100 shadow-soft hover:shadow-soft-lg transition-all duration-300">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl mb-6 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                <FileText className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-3">Professional Templates</h3>
-              <p className="text-slate-600 leading-relaxed">
-                Choose from a variety of modern, ATS-friendly templates designed 
-                to showcase your skills effectively.
-              </p>
-            </div>
-
-            <div className="group text-center p-8 rounded-2xl bg-white border border-slate-100 shadow-soft hover:shadow-soft-lg transition-all duration-300">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl mb-6 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                <Download className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-3">Easy Export</h3>
-              <p className="text-slate-600 leading-relaxed">
-                Download your CV as PDF or Word document, ready to send to 
-                employers immediately.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-400/10 rounded-full blur-3xl"></div>
-        </div>
-        
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-            Ready to Build Your Professional CV?
-          </h2>
-          <p className="text-xl text-primary-100 mb-10 max-w-2xl mx-auto">
-            Join thousands of job seekers who have successfully landed their dream jobs.
+    <div>
+      {/* Hero */}
+      <section className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center pt-6 pb-20">
+        <div>
+          <h1 className="font-serif text-ink leading-[1.05] tracking-tight text-[44px] sm:text-[56px]">
+            A résumé worth
+            <br />
+            <span className="text-accent">actually reading.</span>
+          </h1>
+          <p className="mt-6 text-lg text-ink-soft leading-relaxed max-w-xl">
+            Describe your career in plain language and get a typeset, ATS-friendly CV
+            in minutes — set in four considered templates, edited to the word, exported
+            clean.
           </p>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => router.push('/register')}
-            className="bg-white text-primary-700 hover:bg-slate-50 shadow-xl"
-          >
-            Start Building Now
+          <div className="mt-9 flex flex-col sm:flex-row gap-3 sm:items-center">
+            <Button size="lg" onClick={() => router.push('/register')}>
+              Start building
+            </Button>
+            <button
+              onClick={() => router.push('/login')}
+              className="text-ink border-b border-ink/30 hover:border-ink pb-0.5 self-start sm:self-auto transition-colors"
+            >
+              I already have an account
+            </button>
+          </div>
+          <p className="mt-6 text-sm text-muted">No credit card. Free to draft and export.</p>
+        </div>
+
+        {/* Résumé specimen */}
+        <div className="relative">
+          <div className="absolute inset-0 translate-x-3 translate-y-3 bg-sand rounded-lg" aria-hidden />
+          <div className="relative bg-surface border border-line rounded-lg shadow-soft-lg p-7">
+            <div className="border-b border-line pb-4">
+              <p className="font-serif text-2xl text-ink leading-none">Sarah Chen</p>
+              <p className="mt-1.5 text-[13px] text-accent font-medium">Senior Product Designer</p>
+              <p className="mt-2 text-[11px] text-muted">San Francisco · sarah.chen@studio.co · in/sarahchen</p>
+            </div>
+            <div className="mt-4">
+              <p className="u-label mb-2">Experience</p>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between items-baseline">
+                    <p className="text-[13px] font-semibold text-ink">Product Designer · Stripe</p>
+                    <span className="text-[11px] text-muted">2021—Now</span>
+                  </div>
+                  <p className="mt-1 text-[12px] text-ink-soft leading-snug">
+                    Led the payments dashboard redesign, lifting task completion 32%.
+                  </p>
+                </div>
+                <div>
+                  <div className="flex justify-between items-baseline">
+                    <p className="text-[13px] font-semibold text-ink">Designer · Airbnb</p>
+                    <span className="text-[11px] text-muted">2018—2020</span>
+                  </div>
+                  <p className="mt-1 text-[12px] text-ink-soft leading-snug">
+                    Shipped host onboarding; improved activation by 18%.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="mt-4">
+              <p className="u-label mb-2">Skills</p>
+              <div className="flex flex-wrap gap-1.5">
+                {['Figma', 'Design Systems', 'Research', 'Prototyping'].map((s) => (
+                  <span key={s} className="text-[11px] text-ink-soft bg-accent-soft rounded px-2 py-0.5">{s}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Process */}
+      <section className="border-t border-line py-16">
+        <h2 className="font-serif text-3xl text-ink tracking-tight mb-10">Three steps, one clean CV.</h2>
+        <div className="grid md:grid-cols-3 gap-px bg-line border border-line rounded-lg overflow-hidden">
+          {[
+            {
+              n: '01',
+              t: 'Describe',
+              d: 'Write about your roles, projects and study in ordinary sentences. No forms to wrestle with.',
+            },
+            {
+              n: '02',
+              t: 'Generate',
+              d: 'AI structures it into experience, education, skills and summary — phrased for recruiters and ATS.',
+            },
+            {
+              n: '03',
+              t: 'Refine & export',
+              d: 'Edit inline, switch between four typeset templates, and export a pixel-clean PDF.',
+            },
+          ].map((step) => (
+            <div key={step.n} className="bg-surface p-7">
+              <span className="font-serif text-2xl text-accent">{step.n}</span>
+              <h3 className="mt-3 text-lg font-semibold text-ink">{step.t}</h3>
+              <p className="mt-2 text-[15px] text-ink-soft leading-relaxed">{step.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Templates note */}
+      <section className="border-t border-line py-16 grid md:grid-cols-[0.8fr_1.2fr] gap-8 items-start">
+        <h2 className="font-serif text-3xl text-ink tracking-tight">Four templates, each with a point of view.</h2>
+        <div className="grid sm:grid-cols-2 gap-x-10 gap-y-5">
+          {[
+            ['Modern', 'Editorial single column with accent section rules.'],
+            ['Classic', 'Serif, centered, in the Harvard tradition.'],
+            ['Executive', 'Two columns with a deep slate sidebar.'],
+            ['Minimal', 'Airy, light-weight, generous whitespace.'],
+          ].map(([name, desc]) => (
+            <div key={name} className="border-b border-line pb-4">
+              <p className="text-ink font-semibold">{name}</p>
+              <p className="mt-1 text-sm text-muted leading-relaxed">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing band */}
+      <section className="my-8 bg-ink rounded-lg px-8 py-14 text-center">
+        <h2 className="font-serif text-3xl sm:text-4xl text-paper tracking-tight">
+          Your next role starts with a better page.
+        </h2>
+        <p className="mt-4 text-paper/70 max-w-xl mx-auto">
+          Draft it in an afternoon. Refine it for the role you want.
+        </p>
+        <div className="mt-8">
+          <Button variant="secondary" size="lg" onClick={() => router.push('/register')}>
+            Start building
           </Button>
         </div>
       </section>

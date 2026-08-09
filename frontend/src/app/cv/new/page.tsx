@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import CVEditor, { CVEditorData, createEmptyCVData, convertToLegacyFormat } from '@/components/cv/CVEditor';
 import TemplateSelector, { TemplateType, getTemplateComponent } from '@/components/cv/TemplateSelector';
+import CVPreviewFrame from '@/components/cv/CVPreviewFrame';
 import { Save, Download, ArrowLeft, Sparkles, PenLine } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { mapAIResponseToCVData } from '@/lib/ai-content-mapper';
@@ -179,7 +180,7 @@ export default function NewCVPage() {
                   variant={panelMode === 'ai' ? 'primary' : 'ghost'}
                   onClick={() => setPanelMode(panelMode === 'ai' ? 'edit' : 'ai')}
                   title="AI Tools"
-                  className={panelMode === 'ai' ? 'bg-gradient-to-r from-primary-600 to-primary-500 text-white' : ''}
+                  className={panelMode === 'ai' ? 'bg-ink text-white' : ''}
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>AI Tools</span>
@@ -227,7 +228,7 @@ export default function NewCVPage() {
                       onClick={handleAIGenerate}
                       isLoading={isGenerating}
                       fullWidth
-                      className="bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg"
+                      className="bg-ink hover:bg-ink-soft"
                     >
                       <Sparkles className="h-5 w-5" />
                       <span>Generate with AI</span>
@@ -257,9 +258,9 @@ export default function NewCVPage() {
                     Change Template
                   </Button>
                 </div>
-                <div className="w-full">
+                <CVPreviewFrame>
                   {TemplateComponent && <TemplateComponent data={getPreviewData()} />}
-                </div>
+                </CVPreviewFrame>
               </div>
             )}
           </div>

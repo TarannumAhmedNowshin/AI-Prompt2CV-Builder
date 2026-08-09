@@ -30,19 +30,22 @@ export default function RootLayout({
             toastOptions={{
               duration: 3000,
               style: {
-                background: '#363636',
-                color: '#fff',
+                background: '#1c1a15',
+                color: '#f4f1ea',
+                border: '1px solid #413d34',
+                borderRadius: '8px',
+                fontSize: '14px',
               },
               success: {
                 iconTheme: {
-                  primary: '#10b981',
-                  secondary: '#fff',
+                  primary: '#b8492b',
+                  secondary: '#f4f1ea',
                 },
               },
               error: {
                 iconTheme: {
-                  primary: '#ef4444',
-                  secondary: '#fff',
+                  primary: '#b8492b',
+                  secondary: '#f4f1ea',
                 },
               },
             }}

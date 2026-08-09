@@ -11,6 +11,7 @@ import DocumentDropzone, { ParsedCVData } from '@/components/cv/DocumentDropzone
 import ParsedDataPreview from '@/components/cv/ParsedDataPreview';
 import JobSuggestions from '@/components/cv/JobSuggestions';
 import TemplateSelector, { TemplateType, getTemplateComponent } from '@/components/cv/TemplateSelector';
+import CVPreviewFrame from '@/components/cv/CVPreviewFrame';
 import { Save, Download, ArrowLeft, History, FileUp, Sparkles, PenLine, Check, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { exportToPDF, prepareCVForExport } from '@/lib/pdf-export';
@@ -248,9 +249,11 @@ export default function EditCVPage() {
         throw new Error(errorData.detail || 'Failed to update CV');
       }
 
-      toast.success('CV updated successfully!');
+      setSaveStatus('saved');
+      setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Error updating CV:', error);
+      setSaveStatus('error');
       toast.error(error instanceof Error ? error.message : 'Failed to update CV');
     } finally {
       setIsSaving(false);
@@ -387,7 +390,7 @@ export default function EditCVPage() {
                 <Button
                   variant={panelMode === 'ai' ? 'primary' : 'ghost'}
                   onClick={() => setPanelMode(panelMode === 'ai' ? 'edit' : 'ai')}
-                  className={panelMode === 'ai' ? 'bg-gradient-to-r from-primary-600 to-primary-500 text-white' : ''}
+                  className={panelMode === 'ai' ? 'bg-ink text-white' : ''}
                 >
                   {panelMode === 'ai' ? (
                     <>
@@ -420,22 +423,46 @@ export default function EditCVPage() {
                   <Download className="h-4 w-4" />
                   <span>Export</span>
                 </Button>
-                {saveStatus === 'saving' && (
-                  <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Saving...
-                  </span>
-                )}
-                {saveStatus === 'saved' && (
-                  <span className="flex items-center gap-1.5 text-xs text-green-600">
-                    <Check className="h-3.5 w-3.5" />
-                    Saved
-                  </span>
-                )}
-                <Button onClick={handleUpdate} isLoading={isSaving}>
-                  <Save className="h-4 w-4" />
-                  <span>Save</span>
-                </Button>
+                {(() => {
+                  const busy = isSaving || saveStatus === 'saving';
+                  if (busy) {
+                    return (
+                      <Button variant="outline" disabled className="min-w-[108px] justify-center text-muted">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Saving…</span>
+                      </Button>
+                    );
+                  }
+                  if (saveStatus === 'saved') {
+                    return (
+                      <Button
+                        onClick={handleUpdate}
+                        variant="outline"
+                        className="min-w-[108px] justify-center border-accent/40 text-accent-dark bg-accent-soft/60"
+                      >
+                        <Check className="h-4 w-4" />
+                        <span>Saved</span>
+                      </Button>
+                    );
+                  }
+                  if (saveStatus === 'error') {
+                    return (
+                      <Button
+                        onClick={handleUpdate}
+                        variant="outline"
+                        className="min-w-[108px] justify-center border-accent text-accent-dark"
+                      >
+                        <span>Retry save</span>
+                      </Button>
+                    );
+                  }
+                  return (
+                    <Button onClick={handleUpdate} className="min-w-[108px] justify-center">
+                      <Save className="h-4 w-4" />
+                      <span>Save</span>
+                    </Button>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -463,7 +490,7 @@ export default function EditCVPage() {
                       onClick={handleAIGenerate}
                       isLoading={isGenerating}
                       fullWidth
-                      className="bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg"
+                      className="bg-ink hover:bg-ink-soft"
                     >
                       <Sparkles className="h-5 w-5" />
                       <span>Generate with AI</span>
@@ -505,9 +532,9 @@ export default function EditCVPage() {
                 </div>
               )}
 
-              <div className="w-full" id="cv-preview">
+              <CVPreviewFrame>
                 {TemplateComponent && <TemplateComponent data={getPreviewData()} />}
-              </div>
+              </CVPreviewFrame>
             </div>
           </div>
         </div>

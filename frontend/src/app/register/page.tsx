@@ -6,8 +6,6 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import Card from '@/components/ui/Card';
-import { UserPlus } from 'lucide-react';
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -87,96 +85,76 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-50 px-4 py-12 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary-200/30 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary-100/40 rounded-full blur-3xl"></div>
-      </div>
-      
-      <div className="w-full max-w-md relative">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl shadow-lg mb-6">
-            <UserPlus className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Create Account</h1>
-          <p className="text-slate-600">Sign up to start building your CV</p>
+    <div className="min-h-[70vh] flex items-center justify-center py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-7">
+          <h1 className="font-serif text-3xl text-ink tracking-tight">Create your account</h1>
+          <p className="mt-2 text-ink-soft">Start drafting your CV in minutes.</p>
+          <div className="mt-5 h-px bg-line" />
         </div>
 
-        <Card variant="elevated" className="shadow-soft-lg">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <Input
-              label="Email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              error={errors.email}
-              required
-              autoComplete="email"
-            />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <Input
+            label="Email"
+            name="email"
+            type="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            error={errors.email}
+            required
+            autoComplete="email"
+          />
 
-            <Input
-              label="Username"
-              name="username"
-              type="text"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Choose a username"
-              error={errors.username}
-              helperText="At least 3 characters"
-              required
-              autoComplete="username"
-            />
+          <Input
+            label="Username"
+            name="username"
+            type="text"
+            value={formData.username}
+            onChange={handleChange}
+            placeholder="Choose a username"
+            error={errors.username}
+            helperText="At least 3 characters"
+            required
+            autoComplete="username"
+          />
 
-            <Input
-              label="Password"
-              name="password"
-              type="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Create a strong password"
-              error={errors.password}
-              helperText="At least 8 characters"
-              required
-              autoComplete="new-password"
-            />
+          <Input
+            label="Password"
+            name="password"
+            type="password"
+            value={formData.password}
+            onChange={handleChange}
+            placeholder="Create a strong password"
+            error={errors.password}
+            helperText="At least 8 characters"
+            required
+            autoComplete="new-password"
+          />
 
-            <Input
-              label="Confirm Password"
-              name="confirmPassword"
-              type="password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              placeholder="Confirm your password"
-              error={errors.confirmPassword}
-              required
-              autoComplete="new-password"
-            />
+          <Input
+            label="Confirm Password"
+            name="confirmPassword"
+            type="password"
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            placeholder="Re-enter your password"
+            error={errors.confirmPassword}
+            required
+            autoComplete="new-password"
+          />
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              fullWidth
-              isLoading={isLoading}
-              className="mt-2"
-            >
-              <UserPlus className="h-5 w-5" />
-              <span>Create Account</span>
-            </Button>
+          <Button type="submit" variant="primary" size="lg" fullWidth isLoading={isLoading} className="mt-1">
+            Create account
+          </Button>
+        </form>
 
-            <div className="text-center pt-2">
-              <p className="text-sm text-slate-600">
-                Already have an account?{' '}
-                <Link href="/login" className="text-primary-600 hover:text-primary-700 font-semibold transition-colors">
-                  Sign in
-                </Link>
-              </p>
-            </div>
-          </form>
-        </Card>
+        <p className="mt-6 text-sm text-muted">
+          Already have an account?{' '}
+          <Link href="/login" className="text-ink border-b border-ink/30 hover:border-ink pb-0.5 transition-colors">
+            Sign in
+          </Link>
+        </p>
       </div>
     </div>
   );
