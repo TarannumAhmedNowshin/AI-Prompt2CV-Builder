@@ -4,16 +4,15 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
 import CVEditor, { CVEditorData, createEmptyCVData, convertToLegacyFormat } from '@/components/cv/CVEditor';
 import TemplateSelector, { TemplateType, getTemplateComponent } from '@/components/cv/TemplateSelector';
 import CVPreviewFrame from '@/components/cv/CVPreviewFrame';
 import { Save, Download, ArrowLeft, Sparkles, PenLine } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { mapAIResponseToCVData, isEmptyAIResult } from '@/lib/ai-content-mapper';
-import { API_URL, MIN_AI_PROMPT_LENGTH, AI_REQUEST_TIMEOUT_MS } from '@/lib/config';
-import apiClient, { getApiErrorMessage } from '@/lib/api-client';
-import AIGenerateProgress from '@/components/cv/AIGenerateProgress';
+import { mapAIResponseToCVData, AIGeneratedContent } from '@/lib/ai-content-mapper';
+import { API_URL } from '@/lib/config';
+import { showUndoToast } from '@/lib/undo-toast';
+import AIGeneratorPanel from '@/components/cv/AIGeneratorPanel';
 
 type PanelMode = 'edit' | 'ai';
 
@@ -23,11 +22,8 @@ export default function NewCVPage() {
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType | null>(null);
   const [cvData, setCvData] = useState<CVEditorData>(createEmptyCVData());
   const [lastUsedPrompt, setLastUsedPrompt] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [panelMode, setPanelMode] = useState<PanelMode>('edit');
-  const [aiPrompt, setAiPrompt] = useState('');
-  const [appendMode, setAppendMode] = useState(false);
   const hasUnsavedData = useRef(false);
 
   useEffect(() => {
@@ -45,41 +41,14 @@ export default function NewCVPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 
-  const handleAIGenerate = async () => {
-    const trimmedPrompt = aiPrompt.trim();
-    if (!trimmedPrompt) return;
-    if (trimmedPrompt.length < MIN_AI_PROMPT_LENGTH) {
-      toast.error(`Please add a bit more detail (at least ${MIN_AI_PROMPT_LENGTH} characters).`);
-      return;
-    }
-    setIsGenerating(true);
-
-    try {
-      const { data: generatedData } = await apiClient.post(
-        '/api/cv/generate-content',
-        { prompt: trimmedPrompt },
-        { timeout: AI_REQUEST_TIMEOUT_MS }
-      );
-
-      if (isEmptyAIResult(generatedData)) {
-        toast.error("Couldn't extract any CV details. Try adding job titles, companies, dates, and skills.");
-        return;
-      }
-
-      setCvData(prev => mapAIResponseToCVData(generatedData, prev, { append: appendMode }));
-
-      toast.success(appendMode ? 'AI content added! Switching to editor...' : 'AI content generated! Switching to editor...');
-      const timestamp = new Date().toLocaleString();
-      const newPromptEntry = `[${timestamp}] ${trimmedPrompt}`;
-      setLastUsedPrompt(prev => prev ? `${prev}\n\n${newPromptEntry}` : newPromptEntry);
-      setAiPrompt('');
-      setPanelMode('edit');
-    } catch (error) {
-      console.error('Error generating content:', error);
-      toast.error(getApiErrorMessage(error, 'Failed to generate content. Please try again.'));
-    } finally {
-      setIsGenerating(false);
-    }
+  const handleApplyAI = (generated: AIGeneratedContent, opts: { append: boolean; prompt: string }) => {
+    const snapshot = cvData;
+    setCvData(prev => mapAIResponseToCVData(generated, prev, { append: opts.append }));
+    const timestamp = new Date().toLocaleString();
+    const newPromptEntry = `[${timestamp}] ${opts.prompt}`;
+    setLastUsedPrompt(prev => prev ? `${prev}\n\n${newPromptEntry}` : newPromptEntry);
+    setPanelMode('edit');
+    showUndoToast(opts.append ? 'AI content added' : 'AI content applied', () => setCvData(snapshot));
   };
 
   const handleSave = async () => {
@@ -212,40 +181,7 @@ export default function NewCVPage() {
                   Back to editing
                 </button>
 
-                <Card title="AI Content Generator" subtitle="Describe your background and let AI build your CV" variant="elevated">
-                  <div className="space-y-4">
-                    <textarea
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400/40 focus:border-primary-500 focus:bg-white resize-none transition-all duration-200 text-slate-800 placeholder:text-slate-400"
-                      rows={6}
-                      placeholder="Tell me about yourself: your work experience, education, skills, and any projects or research. Include company names, job titles, dates, and descriptions for best results."
-                      value={aiPrompt}
-                      onChange={(e) => setAiPrompt(e.target.value)}
-                    />
-
-                    <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={appendMode}
-                        onChange={(e) => setAppendMode(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-ink focus:ring-ink/30"
-                      />
-                      Add to my current content instead of replacing it
-                    </label>
-
-                    <Button
-                      onClick={handleAIGenerate}
-                      isLoading={isGenerating}
-                      disabled={isGenerating || aiPrompt.trim().length < MIN_AI_PROMPT_LENGTH}
-                      fullWidth
-                      className="bg-ink hover:bg-ink-soft"
-                    >
-                      <Sparkles className="h-5 w-5" />
-                      <span>Generate with AI</span>
-                    </Button>
-
-                    <AIGenerateProgress active={isGenerating} />
-                  </div>
-                </Card>
+                <AIGeneratorPanel onApply={handleApplyAI} />
               </div>
             )}
           </div>

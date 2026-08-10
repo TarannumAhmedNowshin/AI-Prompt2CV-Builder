@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileText, Bold, Italic, Underline, List, Link as LinkIcon, AlignLeft, AlignCenter, AlignRight, AlignJustify } from 'lucide-react';
+import { FileText, Bold, Italic, Underline, List, Link as LinkIcon, AlignLeft, AlignCenter, AlignRight, AlignJustify, Sparkles, Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import CVSection from './CVSection';
 import { HeadingEditModal } from './CVSection';
+import { refineText, RefineAction } from '@/lib/ai-refine';
+import { showUndoToast } from '@/lib/undo-toast';
 
 interface SummarySectionProps {
   summary: string;
@@ -20,6 +23,24 @@ export default function SummarySection({
 }: SummarySectionProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditingHeading, setIsEditingHeading] = useState(false);
+  const [refiningAction, setRefiningAction] = useState<RefineAction | null>(null);
+
+  const handleRefine = async (action: RefineAction) => {
+    if (!summary.trim() || refiningAction) return;
+    const previous = summary;
+    setRefiningAction(action);
+    try {
+      const revised = await refineText(summary, action, 'Professional Summary');
+      if (revised) {
+        onSummaryChange(revised);
+        showUndoToast('Summary updated', () => onSummaryChange(previous));
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to refine text.');
+    } finally {
+      setRefiningAction(null);
+    }
+  };
 
   return (
     <>
@@ -71,6 +92,29 @@ export default function SummarySection({
             rows={5}
             className="w-full px-4 py-3 bg-white border border-gray-200 rounded-b-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
           />
+
+          {summary.trim() && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-gray-400 flex items-center gap-1">
+                <Sparkles className="h-3.5 w-3.5" /> AI:
+              </span>
+              {([
+                { action: 'rewrite' as const, label: 'Rewrite' },
+                { action: 'strengthen' as const, label: 'Strengthen' },
+                { action: 'concise' as const, label: 'Make concise' },
+              ]).map(({ action, label }) => (
+                <button
+                  key={action}
+                  onClick={() => handleRefine(action)}
+                  disabled={!!refiningAction}
+                  className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:border-ink/30 hover:text-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {refiningAction === action && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <p className="text-xs text-gray-500">
             💡 Tip: Keep your summary concise (2-3 sentences) and highlight your key strengths.

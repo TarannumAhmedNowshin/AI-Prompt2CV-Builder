@@ -6,6 +6,20 @@ from datetime import datetime
 class AIPromptRequest(BaseModel):
     """Request model for AI prompt"""
     prompt: str = Field(..., min_length=10, max_length=5000)
+    length: Optional[str] = Field(None, pattern="^(concise|detailed)$")
+    voice: Optional[str] = Field(None, pattern="^(first|third)$")
+
+
+class AIRefineRequest(BaseModel):
+    """Request model for refining a single piece of text"""
+    text: str = Field(..., min_length=1, max_length=5000)
+    action: str = Field(..., pattern="^(rewrite|strengthen|concise)$")
+    context: Optional[str] = Field(None, max_length=200)
+
+
+class AIRefineResponse(BaseModel):
+    """Response model for refined text"""
+    text: str
 
 
 class CVBase(BaseModel):

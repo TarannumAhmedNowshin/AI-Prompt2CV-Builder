@@ -15,6 +15,7 @@ from ..services.document_parser import document_parser
 from .cv_schemas import (
     CVCreate, CVUpdate, CVResponse, 
     AIPromptRequest, AIGeneratedContent,
+    AIRefineRequest, AIRefineResponse,
     JobSuggestionRequest, JobSuggestionResponse,
     CVVersionListItem, CVVersionDetail, CVVersionCreate, CVVersionRestore,
     DocumentParseResponse
@@ -126,7 +127,9 @@ async def generate_cv_content(
     ai_rate_limiter.check(f"generate:{current_user.id}")
     start = time.perf_counter()
     try:
-        cv_data = await ai_service.generate_cv_content(request.prompt)
+        cv_data = await ai_service.generate_cv_content(
+            request.prompt, length=request.length, voice=request.voice
+        )
         logger.info(
             "generate-content ok user=%s prompt_len=%d latency_ms=%d",
             current_user.id, len(request.prompt), int((time.perf_counter() - start) * 1000)
@@ -138,6 +141,31 @@ async def generate_cv_content(
             current_user.id, int((time.perf_counter() - start) * 1000), e
         )
         raise _ai_error("generate content", e)
+
+
+@router.post("/refine-text", response_model=AIRefineResponse)
+async def refine_text(
+    request: AIRefineRequest,
+    current_user: User = Depends(get_current_user)
+):
+    """Refine a single piece of CV text (rewrite / strengthen / make concise)."""
+    ai_rate_limiter.check(f"refine:{current_user.id}")
+    start = time.perf_counter()
+    try:
+        refined = await ai_service.refine_text(
+            request.text, request.action, context=request.context
+        )
+        logger.info(
+            "refine-text ok user=%s action=%s latency_ms=%d",
+            current_user.id, request.action, int((time.perf_counter() - start) * 1000)
+        )
+        return {"text": refined}
+    except Exception as e:
+        logger.error(
+            "refine-text FAILED user=%s action=%s latency_ms=%d error=%s",
+            current_user.id, request.action, int((time.perf_counter() - start) * 1000), e
+        )
+        raise _ai_error("refine text", e)
 
 
 @router.post("/", response_model=CVResponse, status_code=status.HTTP_201_CREATED)
