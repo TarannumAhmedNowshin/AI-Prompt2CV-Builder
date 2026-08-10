@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { Briefcase, Target, CheckCircle, AlertCircle, TrendingUp, Lightbulb, X } from 'lucide-react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
-import { API_URL } from '@/lib/config';
+import apiClient, { getApiErrorMessage } from '@/lib/api-client';
+import { AI_REQUEST_TIMEOUT_MS } from '@/lib/config';
 
 interface JobSuggestionData {
   match_score: number;
@@ -41,33 +42,15 @@ export default function JobSuggestions({ cvId, onClose }: JobSuggestionsProps) {
     setSuggestions(null);
 
     try {
-      const token = localStorage.getItem('access_token');
-      
-      if (!token) {
-        setError('Please login to use this feature');
-        setIsLoading(false);
-        return;
-      }
-
-      const response = await fetch(`${API_URL}/api/cv/${cvId}/job-suggestions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ job_description: jobDescription }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Failed to get suggestions');
-      }
-
-      const data = await response.json();
+      const { data } = await apiClient.post(
+        `/api/cv/${cvId}/job-suggestions`,
+        { job_description: jobDescription },
+        { timeout: AI_REQUEST_TIMEOUT_MS }
+      );
       setSuggestions(data);
     } catch (err) {
       console.error('Error getting job suggestions:', err);
-      setError(err instanceof Error ? err.message : 'Failed to get suggestions. Please try again.');
+      setError(getApiErrorMessage(err, 'Failed to get suggestions. Please try again.'));
     } finally {
       setIsLoading(false);
     }

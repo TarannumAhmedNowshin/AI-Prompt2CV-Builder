@@ -2,11 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
+import logging
+import time
 from ..database import get_db
 from ..models.user import User
 from ..models.cv import CV
 from ..models.cv_version import CVVersion
 from ..utils.auth import get_current_user
+from ..utils.rate_limit import ai_rate_limiter
 from ..services.ai_service import ai_service
 from ..services.document_parser import document_parser
 from .cv_schemas import (
@@ -18,6 +21,23 @@ from .cv_schemas import (
 )
 
 router = APIRouter(prefix="/api/cv", tags=["CV"])
+
+logger = logging.getLogger("cv_builder.ai")
+
+
+def _ai_error(action: str, e: Exception) -> HTTPException:
+    """Map an AI failure to an HTTP error. Content-filter/jailbreak rejections
+    become a clean 400 the user can act on; everything else is a 500."""
+    msg = str(e)
+    if "content_filter" in msg or "content management policy" in msg.lower():
+        return HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Your text was flagged by the safety filter. Please rephrase and try again.",
+        )
+    return HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail=f"Failed to {action}: {msg}",
+    )
 
 
 
@@ -103,14 +123,21 @@ async def generate_cv_content(
     """
     Generate CV content from AI prompt
     """
+    ai_rate_limiter.check(f"generate:{current_user.id}")
+    start = time.perf_counter()
     try:
         cv_data = await ai_service.generate_cv_content(request.prompt)
+        logger.info(
+            "generate-content ok user=%s prompt_len=%d latency_ms=%d",
+            current_user.id, len(request.prompt), int((time.perf_counter() - start) * 1000)
+        )
         return cv_data
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate content: {str(e)}"
+        logger.error(
+            "generate-content FAILED user=%s latency_ms=%d error=%s",
+            current_user.id, int((time.perf_counter() - start) * 1000), e
         )
+        raise _ai_error("generate content", e)
 
 
 @router.post("/", response_model=CVResponse, status_code=status.HTTP_201_CREATED)
@@ -253,6 +280,8 @@ async def get_job_suggestions(
     """
     Get AI-powered suggestions for tailoring a CV to a specific job description
     """
+    ai_rate_limiter.check(f"job-suggestions:{current_user.id}")
+
     # Fetch the CV
     cv = db.query(CV).filter(
         CV.id == cv_id,
@@ -274,17 +303,24 @@ async def get_job_suggestions(
         "skills": cv.skills or "",
     }
     
+    start = time.perf_counter()
     try:
         suggestions = await ai_service.generate_job_suggestions(
             cv_data=cv_data,
             job_description=request.job_description
         )
+        logger.info(
+            "job-suggestions ok user=%s cv=%s jd_len=%d latency_ms=%d",
+            current_user.id, cv_id, len(request.job_description),
+            int((time.perf_counter() - start) * 1000)
+        )
         return suggestions
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate suggestions: {str(e)}"
+        logger.error(
+            "job-suggestions FAILED user=%s cv=%s latency_ms=%d error=%s",
+            current_user.id, cv_id, int((time.perf_counter() - start) * 1000), e
         )
+        raise _ai_error("generate suggestions", e)
 
 
 # ============ Version History Endpoints ============

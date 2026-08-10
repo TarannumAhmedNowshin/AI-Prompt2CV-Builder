@@ -11,20 +11,11 @@ import CVPreviewFrame from '@/components/cv/CVPreviewFrame';
 import { Save, Download, ArrowLeft, Sparkles, PenLine } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { mapAIResponseToCVData, isEmptyAIResult } from '@/lib/ai-content-mapper';
-import { API_URL, MIN_AI_PROMPT_LENGTH } from '@/lib/config';
+import { API_URL, MIN_AI_PROMPT_LENGTH, AI_REQUEST_TIMEOUT_MS } from '@/lib/config';
+import apiClient, { getApiErrorMessage } from '@/lib/api-client';
 import AIGenerateProgress from '@/components/cv/AIGenerateProgress';
 
 type PanelMode = 'edit' | 'ai';
-
-// FastAPI returns `detail` as a string or an array of validation errors.
-function extractApiError(errorData: unknown): string | undefined {
-  const detail = (errorData as { detail?: unknown })?.detail;
-  if (typeof detail === 'string') return detail;
-  if (Array.isArray(detail)) {
-    return detail.map((d) => (d as { msg?: string })?.msg).filter(Boolean).join('; ');
-  }
-  return undefined;
-}
 
 
 export default function NewCVPage() {
@@ -64,29 +55,11 @@ export default function NewCVPage() {
     setIsGenerating(true);
 
     try {
-      const token = localStorage.getItem('access_token');
-
-      if (!token) {
-        toast.error('Please login to use AI features');
-        setIsGenerating(false);
-        return;
-      }
-
-      const response = await fetch(`${API_URL}/api/cv/generate-content`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ prompt: trimmedPrompt }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(extractApiError(errorData) || 'Failed to generate content');
-      }
-
-      const generatedData = await response.json();
+      const { data: generatedData } = await apiClient.post(
+        '/api/cv/generate-content',
+        { prompt: trimmedPrompt },
+        { timeout: AI_REQUEST_TIMEOUT_MS }
+      );
 
       if (isEmptyAIResult(generatedData)) {
         toast.error("Couldn't extract any CV details. Try adding job titles, companies, dates, and skills.");
@@ -103,7 +76,7 @@ export default function NewCVPage() {
       setPanelMode('edit');
     } catch (error) {
       console.error('Error generating content:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to generate content. Please try again.');
+      toast.error(getApiErrorMessage(error, 'Failed to generate content. Please try again.'));
     } finally {
       setIsGenerating(false);
     }
