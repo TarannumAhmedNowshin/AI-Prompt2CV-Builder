@@ -10,9 +10,22 @@ import TemplateSelector, { TemplateType, getTemplateComponent } from '@/componen
 import CVPreviewFrame from '@/components/cv/CVPreviewFrame';
 import { Save, Download, ArrowLeft, Sparkles, PenLine } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { mapAIResponseToCVData } from '@/lib/ai-content-mapper';
+import { mapAIResponseToCVData, isEmptyAIResult } from '@/lib/ai-content-mapper';
+import { API_URL, MIN_AI_PROMPT_LENGTH } from '@/lib/config';
+import AIGenerateProgress from '@/components/cv/AIGenerateProgress';
 
 type PanelMode = 'edit' | 'ai';
+
+// FastAPI returns `detail` as a string or an array of validation errors.
+function extractApiError(errorData: unknown): string | undefined {
+  const detail = (errorData as { detail?: unknown })?.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d) => (d as { msg?: string })?.msg).filter(Boolean).join('; ');
+  }
+  return undefined;
+}
+
 
 export default function NewCVPage() {
   const router = useRouter();
@@ -23,6 +36,7 @@ export default function NewCVPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [panelMode, setPanelMode] = useState<PanelMode>('edit');
   const [aiPrompt, setAiPrompt] = useState('');
+  const [appendMode, setAppendMode] = useState(false);
   const hasUnsavedData = useRef(false);
 
   useEffect(() => {
@@ -41,7 +55,12 @@ export default function NewCVPage() {
   }, []);
 
   const handleAIGenerate = async () => {
-    if (!aiPrompt.trim()) return;
+    const trimmedPrompt = aiPrompt.trim();
+    if (!trimmedPrompt) return;
+    if (trimmedPrompt.length < MIN_AI_PROMPT_LENGTH) {
+      toast.error(`Please add a bit more detail (at least ${MIN_AI_PROMPT_LENGTH} characters).`);
+      return;
+    }
     setIsGenerating(true);
 
     try {
@@ -53,27 +72,32 @@ export default function NewCVPage() {
         return;
       }
 
-      const response = await fetch('http://localhost:8001/api/cv/generate-content', {
+      const response = await fetch(`${API_URL}/api/cv/generate-content`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ prompt: aiPrompt }),
+        body: JSON.stringify({ prompt: trimmedPrompt }),
       });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Failed to generate content');
+        throw new Error(extractApiError(errorData) || 'Failed to generate content');
       }
 
       const generatedData = await response.json();
 
-      setCvData(prev => mapAIResponseToCVData(generatedData, prev));
+      if (isEmptyAIResult(generatedData)) {
+        toast.error("Couldn't extract any CV details. Try adding job titles, companies, dates, and skills.");
+        return;
+      }
 
-      toast.success('AI content generated! Switching to editor...');
+      setCvData(prev => mapAIResponseToCVData(generatedData, prev, { append: appendMode }));
+
+      toast.success(appendMode ? 'AI content added! Switching to editor...' : 'AI content generated! Switching to editor...');
       const timestamp = new Date().toLocaleString();
-      const newPromptEntry = `[${timestamp}] ${aiPrompt}`;
+      const newPromptEntry = `[${timestamp}] ${trimmedPrompt}`;
       setLastUsedPrompt(prev => prev ? `${prev}\n\n${newPromptEntry}` : newPromptEntry);
       setAiPrompt('');
       setPanelMode('edit');
@@ -108,7 +132,7 @@ export default function NewCVPage() {
 
       const legacyData = convertToLegacyFormat(cvData);
 
-      const response = await fetch('http://localhost:8001/api/cv/', {
+      const response = await fetch(`${API_URL}/api/cv/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -157,7 +181,7 @@ export default function NewCVPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen bg-gray-100 flex flex-col">
         {/* Top Bar */}
         <div className="bg-white shadow-sm border-b sticky top-0 z-10">
           <div className="max-w-[1800px] mx-auto px-6 py-4">
@@ -200,7 +224,7 @@ export default function NewCVPage() {
         </div>
 
         {/* Split Screen Layout */}
-        <div className="flex max-w-[1800px] mx-auto">
+        <div className="flex flex-1 w-full max-w-[1800px] mx-auto items-stretch">
           {/* Left Side — Edit or AI mode */}
           <div className="w-1/2 p-6">
             {panelMode === 'edit' ? (
@@ -224,15 +248,29 @@ export default function NewCVPage() {
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
                     />
+
+                    <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={appendMode}
+                        onChange={(e) => setAppendMode(e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300 text-ink focus:ring-ink/30"
+                      />
+                      Add to my current content instead of replacing it
+                    </label>
+
                     <Button
                       onClick={handleAIGenerate}
                       isLoading={isGenerating}
+                      disabled={isGenerating || aiPrompt.trim().length < MIN_AI_PROMPT_LENGTH}
                       fullWidth
                       className="bg-ink hover:bg-ink-soft"
                     >
                       <Sparkles className="h-5 w-5" />
                       <span>Generate with AI</span>
                     </Button>
+
+                    <AIGenerateProgress active={isGenerating} />
                   </div>
                 </Card>
               </div>

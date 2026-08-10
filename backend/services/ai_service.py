@@ -157,6 +157,8 @@ Return a JSON object with exactly this structure:
 Rules:
 - Return arrays even if there is only one item. Return empty arrays [] if a section has no data.
 - For fields not mentioned by the user, return empty string "".
+- Only invent or infer content the user did not provide when it is a professional rephrasing of what they said. Never fabricate employers, dates, degrees, or contact details.
+- For skill "level", use an empty string unless the user explicitly states their proficiency (e.g. "expert in Figma", "beginner at Python"). Do not guess levels.
 - Write professional, concise descriptions. Use action verbs for experience descriptions.
 - If the user mentions projects or research/publications, populate those arrays.
 - Keep the tone professional throughout."""
@@ -189,19 +191,10 @@ Rules:
             }
 
         except Exception as e:
+            # Surface the failure instead of returning fake data so the API can
+            # respond with an honest error the user can act on.
             print(f"Error generating CV content: {e}")
-            return {
-                "full_name": "",
-                "email": "",
-                "phone": "",
-                "location": "",
-                "summary": f"Based on your input: {prompt[:100]}...",
-                "experience": [],
-                "education": [],
-                "skills": [],
-                "projects": [],
-                "research": [],
-            }
+            raise
 
     async def generate_job_suggestions(self, cv_data: Dict[str, Any], job_description: str) -> Dict[str, Any]:
         """

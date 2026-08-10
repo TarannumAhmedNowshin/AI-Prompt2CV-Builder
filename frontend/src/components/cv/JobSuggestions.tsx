@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Briefcase, Target, CheckCircle, AlertCircle, TrendingUp, Lightbulb, X } from 'lucide-react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import { API_URL } from '@/lib/config';
 
 interface JobSuggestionData {
   match_score: number;
@@ -48,7 +49,7 @@ export default function JobSuggestions({ cvId, onClose }: JobSuggestionsProps) {
         return;
       }
 
-      const response = await fetch(`http://localhost:8001/api/cv/${cvId}/job-suggestions`, {
+      const response = await fetch(`${API_URL}/api/cv/${cvId}/job-suggestions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

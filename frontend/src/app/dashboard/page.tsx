@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import Button from '@/components/ui/Button';
 import { Plus, Trash2, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { API_URL } from '@/lib/config';
 
 interface CV {
   id: number;
@@ -36,7 +37,7 @@ export default function DashboardPage() {
         return;
       }
 
-      const response = await fetch('http://localhost:8001/api/cv/', {
+      const response = await fetch(`${API_URL}/api/cv/`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -72,7 +73,7 @@ export default function DashboardPage() {
     try {
       const token = localStorage.getItem('access_token');
       
-      const response = await fetch(`http://localhost:8001/api/cv/${id}`, {
+      const response = await fetch(`${API_URL}/api/cv/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
